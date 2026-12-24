@@ -34,10 +34,12 @@ function renderLogin(msg = '') {
     <div class="form">
       <div class="field"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
       <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+      <label class="check"><input type="checkbox" id="showpw"><span>Show password</span></label>
       <p class="err" id="lerr" role="alert" ${msg ? '' : 'hidden'}>${esc(msg)}</p>
       <div><button class="btn" type="submit">Sign in</button></div>
       <p class="muted">Use the same login as your Fashion Manager app.</p>
     </div></form>`;
+  document.getElementById('showpw').addEventListener('change', (e) => { document.getElementById('pw').type = e.target.checked ? 'text' : 'password'; });
   document.getElementById('login').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value });
