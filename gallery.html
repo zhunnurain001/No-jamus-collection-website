@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Styles | No Jamus Collection</title>
+<meta name="description" content="Browse bridal, beadwork, stonework, Adire and Northern wear styles from No Jamus Collection in Minna, then book your sewing.">
+<meta name="theme-color" content="#17130F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>Styles</h1>
+      <p>Designs from our studio. Tap a style to see all its photos, then book it.</p>
+    </div>
+    <div class="tape" aria-hidden="true"></div>
+  </section>
+  <section class="sec">
+    <div class="wrap">
+      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+      <div class="grid" id="grid" aria-live="polite"><p class="muted">Loading styles…</p></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="sheet" id="sheet" aria-label="Style details">
+  <button class="close" id="close" aria-label="Close">×</button>
+  <div class="sheet-in">
+    <div><div class="slides" id="slides"></div><p class="count" id="count" style="padding:0 1.5rem"></p></div>
+    <div class="sheet-body">
+      <h2 id="s-title"></h2>
+      <p class="muted" id="s-cat"></p>
+      <p id="s-desc"></p>
+      <div class="stack">
+        <a class="btn" id="s-book" href="book.html">Book this style</a>
+        <a class="btn ghost" id="s-wa" data-wa href="#">Ask on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<footer id="site-footer"></footer>
+<script type="module" src="gallery.js"></script>
+</body>
+</html>
