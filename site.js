@@ -87,6 +87,16 @@ export function chrome(active) {
       <div class="wrap fine">© ${new Date().getFullYear()} ${esc(CONFIG.BUSINESS)}. All designs are made to measure.</div>`;
   }
   contactLinks();
+  reveal();
+}
+
+// Fade sections in as the visitor scrolls to them.
+function reveal() {
+  if (!('IntersectionObserver' in window)) return;
+  const seen = new IntersectionObserver((list) => list.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.sec-head, .svc, .steps li, #rail').forEach((el) => { el.classList.add('reveal'); seen.observe(el); });
 }
 
 export function contactLinks() {

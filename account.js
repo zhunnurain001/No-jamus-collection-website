@@ -95,15 +95,15 @@ async function compress(file) {
 function downloadMeasurements(m) {
   const c = document.createElement('canvas'); c.width = 900; c.height = 250 + m.values.length * 46;
   const g = c.getContext('2d');
-  g.fillStyle = '#FAF8F3'; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#17130F'; g.font = 'bold 38px serif'; g.fillText('No Jamus Collection', 50, 70);
+  g.fillStyle = '#FBFBFE'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#1B2452'; g.font = 'bold 38px serif'; g.fillText('No Jamus Collection', 50, 70);
   g.font = '28px sans-serif'; g.fillText(`${data.account.full_name}  ·  ${data.account.phone}`, 50, 125);
   g.fillText(`Measured ${fmtDate(m.taken_on)} (${m.unit === 'cm' ? 'centimetres' : 'inches'})`, 50, 168);
   m.values.forEach((v, i) => {
     const y = 230 + i * 46;
     g.textAlign = 'left'; g.fillText(v.label, 50, y);
     g.textAlign = 'right'; g.fillText(String(v.value), 850, y);
-    g.fillStyle = '#E3D6BC'; g.fillRect(50, y + 12, 800, 1); g.fillStyle = '#17130F';
+    g.fillStyle = '#DDE0F0'; g.fillRect(50, y + 12, 800, 1); g.fillStyle = '#1B2452';
   });
   c.toBlob((blob) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `my-measurements-${m.taken_on}.png`;
