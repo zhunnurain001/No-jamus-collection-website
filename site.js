@@ -57,6 +57,7 @@ export function chrome(active) {
         <a class="brand" href="index.html" aria-label="${esc(CONFIG.BUSINESS)} home"><b>No Jamus</b> Collection</a>
         <nav aria-label="Main">
           <a href="gallery.html" ${active === 'gallery' ? 'aria-current="page"' : ''}>Styles</a>
+          <a href="account.html" ${active === 'account' ? 'aria-current="page"' : ''}>Account</a>
           <a class="btn small" href="book.html" ${active === 'book' ? 'aria-current="page"' : ''}>Book a sewing</a>
         </nav>
       </div>`;
@@ -80,6 +81,7 @@ export function chrome(active) {
         <div>
           <p><a href="gallery.html">Browse styles</a></p>
           <p><a href="book.html">Book a sewing</a></p>
+          <p><a href="account.html">My account</a></p>
         </div>
       </div>
       <div class="wrap fine">© ${new Date().getFullYear()} ${esc(CONFIG.BUSINESS)}. All designs are made to measure.</div>`;

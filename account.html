@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My account | No Jamus Collection</title>
+<meta name="theme-color" content="#17130F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+  .portal{max-width:36rem}
+  .who{display:flex;gap:.9rem;align-items:center}
+  .who h2{font-size:1.6rem}
+  .initial{width:3.2rem;height:3.2rem;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center;font:600 1.4rem 'Bodoni Moda',serif;flex:0 0 auto}
+  .tools{display:flex;gap:1.25rem;margin:.6rem 0 1rem}
+  .link-btn{background:none;border:0;padding:.3rem 0;text-decoration:underline;font:inherit;color:var(--gold-deep);cursor:pointer}
+  .note{background:var(--champ);border-left:4px solid var(--gold);padding:.75rem 1rem;margin-bottom:1rem}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin-bottom:1rem}
+  .tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:.8rem .25rem;font:600 .95rem 'Figtree',sans-serif;color:var(--muted);cursor:pointer}
+  .tabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--gold)}
+  .box{border:1px solid var(--line);border-radius:8px;background:#fff;padding:1.1rem;margin:0 0 1rem;box-shadow:0 2px 10px rgba(23,19,15,.05)}
+  .box-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem}
+  .tag{background:var(--champ);border-radius:99px;padding:.1rem .75rem;font-size:.82rem;font-weight:600;white-space:nowrap}
+  .tag.rejected{background:#f6e0dc;color:var(--bad)}
+  .due{margin:.9rem 0 0;padding:.7rem .9rem;background:var(--ink);color:var(--champ);border-radius:6px;display:flex;justify-content:space-between;align-items:center}
+  .due strong{color:var(--gold);font-size:1.1rem}
+  .track{list-style:none;padding:0;margin:1rem 0 0;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:.72rem;color:var(--muted)}
+  .track li{border-top:4px solid var(--line);padding-top:.35rem}
+  .track li.done{border-top-color:var(--gold);color:var(--ink);font-weight:600}
+  .meas{width:100%;border-collapse:collapse;margin-top:.5rem}
+  .meas td{border-bottom:1px solid var(--line);padding:.35rem 0}
+  .meas td+td{text-align:right;font-weight:600}
+</style>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <section class="page-head">
+    <div class="wrap"><h1>My account</h1><p>Order a style, follow your sewing and see your measurements.</p></div>
+    <div class="tape" aria-hidden="true"></div>
+  </section>
+  <section class="sec"><div class="wrap" id="app" aria-live="polite"><p class="muted">Loading…</p></div></section>
+</main>
+<footer id="site-footer"></footer>
+<script type="module" src="account.js"></script>
+</body>
+</html>
