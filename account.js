@@ -44,13 +44,14 @@ function onSubmit(id, fn) {
 }
 
 function showRegister() {
-  app.innerHTML = `<form class="form" id="reg" novalidate>
-    <h2>Register</h2>
+  app.innerHTML = `<ul class="perks"><li><b>Order</b>Send your style</li><li><b>Track</b>See your delivery date</li><li><b>Measure</b>Keep your sizes</li></ul>
+    <form class="form" id="reg" novalidate>
+    <h2>Create your account</h2>
     <div class="field"><label for="name">Your full name</label><input id="name" name="name" autocomplete="name" maxlength="80" required></div>
     <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="0801 234 5678" required></div>
     <label class="check"><input type="checkbox" name="consent"><span>I agree that No Jamus Collection may keep my details and contact me.</span></label>
     <p class="err" role="alert" hidden></p>
-    <div><button class="btn" type="submit">Register</button></div></form>`;
+    <div><button class="btn" type="submit">Create account</button></div></form>`;
   onSubmit('reg', async (f) => {
     const name = f.elements.name.value.trim(), phone = f.elements.phone.value.trim();
     if (name.length < 2) throw new Error('Enter your name.');
@@ -140,7 +141,7 @@ function dashboard() {
   const order = a.status === 'rejected' ? '<p class="muted">Ordering is not available on this account.</p>' : `<form class="form box" id="order" novalidate>
     <div class="field"><label for="style">Choose a style</label><select id="style" name="style"><option value="">My own style</option>${styles.map((s) => `<option value="${esc(s.id)}">${esc(s.title)} (${esc(s.category)})</option>`).join('')}</select></div>
     <div class="field"><label for="title">Name of your style</label><input id="title" name="title" maxlength="80" placeholder="Needed if you chose My own style"></div>
-    <div class="field"><label for="photos">Photos of the style (up to 3)</label><input id="photos" name="photos" type="file" accept="image/*" multiple></div>
+    <div class="field"><label class="drop" for="photos"><span>Add photos of your style</span><small>Up to 3 photos</small><input id="photos" name="photos" type="file" accept="image/*" multiple></label><div class="previews" id="previews"></div></div>
     <div class="field"><label for="color">Colour or fabric</label><input id="color" name="color" maxlength="60"></div>
     <div class="field"><label for="qty">How many</label><input id="qty" name="qty" type="number" min="1" max="50" value="1"></div>
     <div class="field"><label for="by">Date you need it</label><input id="by" name="by" type="date" min="${new Date().toLocaleDateString('en-CA')}"></div>
@@ -154,7 +155,7 @@ function dashboard() {
     meas: meas || `<div class="box"><p class="muted">${a.status === 'approved' ? 'No measurements recorded yet.' : 'These appear after your account is approved.'}</p></div>`,
   };
   app.innerHTML = `<div class="portal">
-    <div class="who"><span class="initial">${esc(a.full_name.charAt(0).toUpperCase())}</span><div><h2>${esc(a.full_name)}</h2><small>${esc(a.phone)}</small></div></div>
+    <div class="member"><span class="house">No Jamus Collection</span><div><h2>${esc(a.full_name)}</h2><p>${esc(a.phone)}</p></div></div>
     <p class="tools"><button type="button" class="link-btn" id="refresh">Refresh</button><button type="button" class="link-btn" id="close">Lock account</button></p>
     ${notice}
     <div class="tabs">${[['orders', 'My orders'], ['new', 'New order'], ['meas', 'Measurements']].map(([k, l]) => `<button type="button" data-tab="${k}">${l}</button>`).join('')}</div>
@@ -177,6 +178,11 @@ function dashboard() {
     if (r.error) alert(friendly(r.error)); else await start();
   }; });
   if (a.status === 'rejected') return;
+  document.getElementById('photos').onchange = (e) => {
+    const box = document.getElementById('previews');
+    box.querySelectorAll('img').forEach((i) => URL.revokeObjectURL(i.src));
+    box.innerHTML = [...e.target.files].slice(0, 3).map((f) => `<img src="${URL.createObjectURL(f)}" alt="Selected photo">`).join('');
+  };
   onSubmit('order', async (f) => {
     const style = styles.find((s) => s.id === f.elements.style.value);
     const title = style ? style.title : f.elements.title.value.trim();

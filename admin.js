@@ -68,7 +68,10 @@ async function loadBookings() {
 /* ---------- render ---------- */
 function render() {
   const newCount = state.bookings.filter((b) => b.status === 'new').length;
+  const stats = [[state.styles.length, 'Styles'], [state.styles.filter((s) => s.is_published).length, 'Live on website'],
+    ...(state.canBook ? [[newCount, 'New bookings'], [state.bookings.length, 'All bookings']] : [])];
   app.innerHTML = `<div class="admin-wrap">
+    <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b>${l}</div>`).join('')}</div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="styles" aria-selected="${state.tab === 'styles'}">Styles</button>
       ${state.canBook ? `<button class="tab" role="tab" data-tab="bookings" aria-selected="${state.tab === 'bookings'}">Bookings${newCount ? `<span class="badge">${newCount}</span>` : ''}</button>` : ''}

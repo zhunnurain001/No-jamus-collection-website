@@ -49,54 +49,82 @@ export const styleCard = (s) => `
   </a>`;
 
 export function chrome(active) {
+  const links = [
+    ['home', 'index.html', 'Home'], ['about', 'about.html', 'About Us'], ['services', 'services.html', 'Our Services'],
+    ['gallery', 'gallery.html', 'Gallery'], ['book', 'book.html', 'Book a Sewing'], ['contact', 'contact.html', 'Contact'],
+    ['account', 'account.html', 'Customer Account'],
+  ];
+  const link = ([k, href, label]) => `<a href="${href}" ${k === active ? 'aria-current="page"' : ''} class="${k === 'book' ? 'btn small' : ''}">${label}</a>`;
   const head = document.getElementById('site-header');
   if (head) {
     head.className = 'site-head';
     head.innerHTML = `
       <div class="wrap bar">
-        <a class="brand" href="index.html" aria-label="${esc(CONFIG.BUSINESS)} home"><b>No Jamus</b> Collection</a>
-        <nav aria-label="Main">
-          <a href="gallery.html" ${active === 'gallery' ? 'aria-current="page"' : ''}>Styles</a>
-          <a href="account.html" ${active === 'account' ? 'aria-current="page"' : ''}>Account</a>
-          <a class="btn small" href="book.html" ${active === 'book' ? 'aria-current="page"' : ''}>Book a sewing</a>
-        </nav>
+        <a class="brand" href="index.html" aria-label="${esc(CONFIG.BUSINESS)} home">No Jamus<span>COLLECTION</span></a>
+        <nav class="links" aria-label="Main">${links.map(link).join('')}</nav>
+        <div class="head-tools"><a class="btn head-book" href="book.html">Book</a>
+          <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div>
       </div>`;
+    drawer(links, active, head);
   }
   const foot = document.getElementById('site-footer');
   if (foot) {
     foot.className = 'site-foot';
-    const phone = CONFIG.PHONE_DISPLAY ? `<p><a href="${esc(telLink())}">${esc(CONFIG.PHONE_DISPLAY)}</a></p>` : '';
+    const phone = CONFIG.PHONE_DISPLAY ? `<li><a href="${esc(telLink())}">${esc(CONFIG.PHONE_DISPLAY)}</a></li>` : '';
+    const list = (items) => `<ul>${items.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul>`;
     foot.innerHTML = `
-      <div class="tape" aria-hidden="true"></div>
       <div class="wrap foot-grid">
-        <div>
-          <p class="foot-brand"><b>No Jamus</b> Collection</p>
-          <p class="foot-tag">${esc(CONFIG.TAGLINE)}</p>
-        </div>
-        <div>
-          <p>${esc(CONFIG.ADDRESS)}</p>
-          ${phone}
-          <p><a data-wa href="#">Message us on WhatsApp</a></p>
-        </div>
-        <div>
-          <p><a href="gallery.html">Browse styles</a></p>
-          <p><a href="book.html">Book a sewing</a></p>
-          <p><a href="account.html">My account</a></p>
-        </div>
+        <div><p class="brand">No Jamus<span>COLLECTION</span></p><p class="foot-tag">${esc(CONFIG.TAGLINE)}</p></div>
+        <div><h3>Explore</h3>${list([['about.html', 'About Us'], ['gallery.html', 'Gallery'], ['book.html', 'Book a Sewing'], ['account.html', 'Customer Account'], ['contact.html', 'Contact']])}</div>
+        <div><h3>Services</h3>${list([['services.html#bridal', 'Bridal wear'], ['services.html#beadwork', 'Bead and stone work'], ['services.html#northern', 'Northern wear'], ['services.html#adire', 'Adire fashion'], ['services.html', 'All services']])}</div>
+        <div><h3>Contact</h3><ul><li>${esc(CONFIG.ADDRESS)}</li>${phone}<li><a data-wa href="#">Message us on WhatsApp</a></li></ul></div>
       </div>
       <div class="wrap fine">© ${new Date().getFullYear()} ${esc(CONFIG.BUSINESS)}. All designs are made to measure.</div>`;
   }
   contactLinks();
-  reveal();
+  motion();
 }
 
-// Fade sections in as the visitor scrolls to them.
-function reveal() {
+// Slide-in menu for phones and tablets.
+function drawer(links, active, head) {
+  const menu = document.createElement('nav');
+  menu.className = 'menu'; menu.id = 'menu'; menu.setAttribute('aria-label', 'Menu');
+  menu.innerHTML = `<button type="button" class="x" aria-label="Close menu">×</button>${links.map(([k, href, label]) => `<a href="${href}" ${k === active ? 'aria-current="page"' : ''}>${label}</a>`).join('')}`;
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  document.body.append(scrim, menu);
+  const burger = head.querySelector('.burger');
+  const set = (open) => {
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    (open ? menu.querySelector('.x') : burger).focus({ preventScroll: true });
+  };
+  burger.addEventListener('click', () => set(true));
+  scrim.addEventListener('click', () => set(false));
+  menu.querySelector('.x').addEventListener('click', () => set(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) set(false); });
+}
+
+// Solid header after scrolling, gentle hero drift, and reveal on scroll.
+function motion() {
+  const head = document.getElementById('site-header');
+  const onScroll = () => {
+    head?.classList.toggle('solid', window.scrollY > 40);
+    if (window.scrollY < window.innerHeight) document.documentElement.style.setProperty('--drift', `${Math.round(window.scrollY * 0.18)}px`);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  reveal(document);
+}
+
+export function reveal(root) {
   if (!('IntersectionObserver' in window)) return;
   const seen = new IntersectionObserver((list) => list.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('.sec-head, .svc, .steps li, #rail').forEach((el) => { el.classList.add('reveal'); seen.observe(el); });
+  }), { rootMargin: '0px 0px -6% 0px' });
+  root.querySelectorAll('.sec-head, .duo, .split>div, .service, .why li, .steps li, .feature, .closing .wrap').forEach((el) => {
+    if (el.classList.contains('reveal')) return;
+    el.classList.add('reveal'); seen.observe(el);
+  });
 }
 
 export function contactLinks() {

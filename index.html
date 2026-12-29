@@ -3,78 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>No Jamus Collection | Custom tailoring in Minna</title>
-<meta name="description" content="No Jamus Collection sews bridal, beadwork, stonework, Adire and Northern wear to your measurements in Minna, Niger State. Browse new styles and book a sewing online.">
-<meta name="theme-color" content="#1B2452">
-<meta property="og:title" content="No Jamus Collection">
-<meta property="og:description" content="We Sew Elegance, We Sew Confidence. Browse new styles and book your sewing.">
-<meta property="og:type" content="website">
+<title>No Jamus Collection | Luxury tailoring in Minna</title>
+<meta name="description" content="No Jamus Collection sews bridal, traditional, Adire, beadwork and corporate outfits to your measurements in Minna.">
+<meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"No Jamus Collection","slogan":"We Sew Elegance, We Sew Confidence.","address":{"@type":"PostalAddress","addressLocality":"Minna","addressRegion":"Niger State","addressCountry":"NG"}}</script>
+<link rel="stylesheet" href="lux.css">
 </head>
-<body>
+<body class="home">
 <header id="site-header"></header>
 <main>
   <section class="hero">
+    <div class="slides-bg" id="hero-slides" aria-hidden="true"><div class="art on">NJ</div></div>
     <div class="wrap hero-in">
-      <div>
-        <h1><span>We sew elegance.</span><span>We sew confidence.</span></h1>
-        <p class="lede">Custom tailoring in Minna. Bridal, beadwork, stonework, Adire and Northern wear, cut and finished to your measurements.</p>
-        <div class="acts">
-          <a class="btn" href="book.html">Book a sewing</a>
-          <a class="btn ghost" href="gallery.html">See new styles</a>
-        </div>
-      </div>
-      <figure class="hero-frame" id="hero-frame">
-        <div class="ph"><div class="mono" aria-hidden="true">NJ</div></div>
-        <figcaption>Made to measure in Minna</figcaption>
-      </figure>
+      <h1 class="caps"><span>We sew elegance.</span><span>We sew confidence.</span></h1>
+      <p class="lede">Discover the art of exceptional tailoring, where creativity, craftsmanship and timeless elegance come together.</p>
+      <div class="acts"><a class="btn" href="book.html">Book your sewing</a><a class="btn ghost" href="gallery.html">Explore our collection</a></div>
     </div>
-    <div class="tape" aria-hidden="true"></div>
+    <span class="scroll" aria-hidden="true"></span>
   </section>
 
   <section class="sec">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <h2>New styles</h2>
-          <p>Fresh designs from our studio. Tap one to see every photo and book it.</p>
-        </div>
-        <a class="link" href="gallery.html">View all styles</a>
+    <div class="wrap split">
+      <div class="duo"><div class="shot" data-slot="0"><div class="art">NJ</div></div><div class="shot" data-slot="1"><div class="art">NJ</div></div></div>
+      <div>
+        <h2 class="caps">Crafted with passion. Designed for you.</h2>
+        <p style="margin-top:1.5rem">No Jamus Collection is a fashion destination in Minna where individuality, craftsmanship and elegance meet. Every outfit begins with you: your taste, your occasion and your measurements.</p>
+        <a class="link" href="about.html">About us</a>
       </div>
-      <div class="rail" id="rail" aria-live="polite"><p class="muted">Loading styles…</p></div>
     </div>
   </section>
 
-  <section class="sec tint">
+  <section class="sec beige">
     <div class="wrap">
-      <div class="sec-head"><div><h2>What we sew</h2><p>Choose a category to see styles we have made.</p></div></div>
-      <div>
-        <a class="svc" href="gallery.html?cat=Bridal"><h3>Bridal</h3><p>Wedding, engagement and introduction outfits.</p></a>
-        <a class="svc" href="gallery.html?cat=Beadwork"><h3>Beadwork</h3><p>Hand-finished beading on gowns, tops and traditional wear.</p></a>
-        <a class="svc" href="gallery.html?cat=Stonework"><h3>Stonework</h3><p>Stone detailing for occasion wear.</p></a>
-        <a class="svc" href="gallery.html?cat=Adire"><h3>Adire</h3><p>Tie-dye fabric styled into modern, wearable pieces.</p></a>
-        <a class="svc" href="gallery.html?cat=Northern%20wear"><h3>Northern wear</h3><p>Northern Nigerian styles, tailored to you.</p></a>
-        <a class="svc" href="gallery.html?cat=Corporate"><h3>Corporate and casual</h3><p>Everyday and office outfits that fit well.</p></a>
-      </div>
+      <div class="sec-head"><div><h2>Our services</h2><p>From wedding day to everyday.</p></div><a class="link" href="services.html">All services</a></div>
+      <div class="services" id="services"></div>
+    </div>
+  </section>
+
+  <section class="sec white">
+    <div class="wrap">
+      <div class="sec-head"><div><h2>Signature gallery</h2><p>Work from our studio.</p></div><a class="link" href="gallery.html">Open the full gallery</a></div>
+      <div class="masonry" id="preview" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="elegance" hidden>
+    <div class="wrap">
+      <div class="sec-head"><h2 class="caps">The art of elegance</h2></div>
+      <div id="features"></div>
     </div>
   </section>
 
   <section class="sec">
     <div class="wrap">
-      <div class="sec-head"><div><h2>How booking works</h2></div></div>
+      <div class="sec-head"><h2>Why choose No Jamus Collection?</h2></div>
+      <ul class="why">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L17 7M17 7l1.5-4L21 5.5 17 7zM4 20c4 2 7-1 6-3s1-4 5-2"/></svg><h3>Professional craftsmanship</h3><p>Each piece is cut and sewn by hand to your measurements.</p></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg><h3>Attention to detail</h3><p>Seams, beads and stones are checked before you see them.</p></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg><h3>Designs made for you</h3><p>Bring your own idea or adapt one of ours.</p></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg><h3>Quality finishing</h3><p>Clean lines and neat insides, made to be worn again and again.</p></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z"/></svg><h3>Customer care</h3><p>Follow your order and delivery date from your account.</p></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg><h3>Creative expertise</h3><p>Traditional Northern detail with a modern eye.</p></li>
+      </ul>
+    </div>
+  </section>
+  <section class="sec dark">
+    <div class="wrap">
+      <div class="sec-head"><h2>How sewing booking works</h2></div>
       <ol class="steps">
-        <li><h3>Send a request</h3><p>Pick a style or describe your idea, and tell us your preferred date.</p></li>
-        <li><h3>We contact you</h3><p>We call or message you to confirm a day to meet.</p></li>
-        <li><h3>Measurements</h3><p>We take your measurements and agree the details of your outfit.</p></li>
-        <li><h3>Fitting and collection</h3><p>You come for a fitting, then collect your finished outfit.</p></li>
+        <li><h3>Explore our designs</h3><p>Look through the gallery for ideas.</p></li>
+        <li><h3>Choose your style</h3><p>Pick one of ours or describe your own.</p></li>
+        <li><h3>Submit your booking</h3><p>Tell us your occasion and preferred date.</p></li>
+        <li><h3>Get confirmation</h3><p>We call or message you and follow up.</p></li>
       </ol>
-      <p style="margin-top:2rem"><a class="btn dark" href="book.html">Book a sewing</a></p>
+      <a class="btn" href="book.html">Start your booking</a>
+    </div>
+  </section>
+  <section class="sec dark closing">
+    <span class="ring a" aria-hidden="true"></span><span class="ring b" aria-hidden="true"></span>
+    <div class="wrap">
+      <h2 class="caps">Your style. Your identity. Our craft.</h2>
+      <p class="sub">Let us bring your dream outfit to life.</p>
+      <div class="acts"><a class="btn" href="book.html">Book your next outfit</a><a class="btn ghost" data-wa href="#">Chat on WhatsApp</a><a class="btn ghost" href="contact.html">Contact us</a></div>
     </div>
   </section>
 </main>
