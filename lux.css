@@ -278,3 +278,9 @@ textarea{min-height:7rem;resize:vertical}
 }
 
 @media(min-width:72rem){.site-head .head-book{display:none}}
+
+/* logo beside the business name */
+.brand{display:flex;align-items:center;gap:.55rem}
+.brand em{font-style:normal}
+.brand .logo{width:48px;height:48px;object-fit:contain;flex:0 0 auto}
+.site-foot .brand .logo{width:72px;height:72px}

@@ -60,7 +60,7 @@ export function chrome(active) {
     head.className = 'site-head';
     head.innerHTML = `
       <div class="wrap bar">
-        <a class="brand" href="index.html" aria-label="${esc(CONFIG.BUSINESS)} home">No Jamus<span>COLLECTION</span></a>
+        <a class="brand" href="index.html" aria-label="${esc(CONFIG.BUSINESS)} home"><img class="logo" src="logo.png" alt="" width="48" height="48"><em>No Jamus<span>COLLECTION</span></em></a>
         <nav class="links" aria-label="Main">${links.map(link).join('')}</nav>
         <div class="head-tools"><a class="btn head-book" href="book.html">Book</a>
           <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div>
@@ -74,7 +74,7 @@ export function chrome(active) {
     const list = (items) => `<ul>${items.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul>`;
     foot.innerHTML = `
       <div class="wrap foot-grid">
-        <div><p class="brand">No Jamus<span>COLLECTION</span></p><p class="foot-tag">${esc(CONFIG.TAGLINE)}</p></div>
+        <div><p class="brand"><img class="logo" src="logo.png" alt="" width="48" height="48"><em>No Jamus<span>COLLECTION</span></em></p><p class="foot-tag">${esc(CONFIG.TAGLINE)}</p></div>
         <div><h3>Explore</h3>${list([['about.html', 'About Us'], ['gallery.html', 'Gallery'], ['book.html', 'Book a Sewing'], ['account.html', 'Customer Account'], ['contact.html', 'Contact']])}</div>
         <div><h3>Services</h3>${list([['services.html#bridal', 'Bridal wear'], ['services.html#beadwork', 'Bead and stone work'], ['services.html#northern', 'Northern wear'], ['services.html#adire', 'Adire fashion'], ['services.html', 'All services']])}</div>
         <div><h3>Contact</h3><ul><li>${esc(CONFIG.ADDRESS)}</li>${phone}<li><a data-wa href="#">Message us on WhatsApp</a></li></ul></div>
