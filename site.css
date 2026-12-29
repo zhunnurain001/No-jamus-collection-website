@@ -198,3 +198,7 @@ input:not([type=checkbox]),select,textarea{border-radius:1px}
   .admin-wrap>.tabs .tab{text-align:left;border-bottom:0;border-left:3px solid transparent}
   .admin-wrap>.tabs .tab[aria-selected="true"]{border-left-color:var(--gold);background:#fff}
 }
+
+.nophoto{width:4.5rem;height:5.5rem;display:grid;place-items:center;background:var(--line);color:var(--muted);font-size:.8rem}
+.row img{display:block}
+label.btn{cursor:pointer}

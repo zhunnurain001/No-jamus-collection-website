@@ -1,4 +1,5 @@
-import { chrome, fetchStyles, imgUrl, esc, reveal } from './site.js';
+import { chrome, fetchStyles, imgUrl, esc, reveal, sb, CONFIG } from './site.js';
+import { sitePhotos } from './spots.js';
 import { serviceCards, fillSlots } from './services.js';
 
 chrome('home');
@@ -6,17 +7,19 @@ chrome('home');
 const img = (p, alt, extra = 'loading="lazy"') => `<img src="${esc(imgUrl(p))}" alt="${esc(alt)}" decoding="async" ${extra}>`;
 
 // Slow cross-fade between featured photos.
-function slideshow(list) {
+function slideshow(list, chosen) {
   const box = document.getElementById('hero-slides');
   const picks = [...list].sort((a, b) => Number(b.is_featured) - Number(a.is_featured)).slice(0, 4);
-  if (!picks.length) return;
-  box.innerHTML = picks.map((s, i) => img(s.images[0], '', i ? 'loading="lazy"' : 'fetchpriority="high" class="on"')).join('');
-  if (picks.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // A chosen top picture replaces the slideshow of style photos.
+  const urls = chosen ? [chosen] : picks.map((s) => imgUrl(s.images[0]));
+  if (!urls.length) return;
+  box.innerHTML = urls.map((u, i) => `<img src="${esc(u)}" alt="" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high" class="on"'}>`).join('');
+  if (urls.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let at = 0;
   setInterval(() => {
     if (document.hidden) return;
     box.children[at].classList.remove('on');
-    at = (at + 1) % picks.length;
+    at = (at + 1) % urls.length;
     box.children[at].classList.add('on');
   }, 6000);
 }
@@ -24,6 +27,7 @@ function slideshow(list) {
 (async () => {
   const preview = document.getElementById('preview');
   let list = [];
+  const photosReady = sitePhotos(sb, CONFIG).catch(() => ({}));
   try {
     list = await fetchStyles(60);
   } catch (e) {
@@ -31,14 +35,15 @@ function slideshow(list) {
     preview.className = '';
     preview.innerHTML = '<p class="err">Photos could not load. Check your connection and refresh the page.</p>';
   }
-  serviceCards(document.getElementById('services'), list);
-  fillSlots(list);
+  const photos = await photosReady;
+  serviceCards(document.getElementById('services'), list, photos);
+  fillSlots(list, photos);
+  slideshow(list, photos.hero);
   reveal(document);
   if (!list.length) {
     if (preview.className) { preview.className = ''; preview.innerHTML = '<div class="empty"><h3>New styles are on the way</h3><p>You can still book and describe the outfit you want.</p><a class="btn" href="book.html">Book a sewing</a></div>'; }
     return;
   }
-  slideshow(list);
   preview.innerHTML = list.slice(0, 6).map((s) => `<a class="tile" href="gallery.html?style=${encodeURIComponent(s.id)}">${img(s.images[0], `${s.title}, ${s.category}`)}<span class="cap"><b>${esc(s.title)}</b><small>${esc(s.category)}</small></span></a>`).join('');
   const shown = list.filter((s) => s.is_featured).concat(list.filter((s) => !s.is_featured)).slice(0, 3);
   document.getElementById('features').innerHTML = shown.map((s) => `<article class="feature">

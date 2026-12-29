@@ -1,9 +1,10 @@
 import { sb, CONFIG, CATEGORIES, esc, imgUrl, fmtDate, waLink } from './site.js';
+import { SPOTS, spotPath, sitePhotos } from './spots.js';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
 const logoutBtn = document.getElementById('logout');
-const state = { tab: 'styles', styles: [], bookings: [], filter: 'new', canBook: false, editing: null, files: [] };
+const state = { tab: 'styles', styles: [], bookings: [], filter: 'new', canBook: false, editing: null, files: [], photos: {} };
 
 const toast = (msg) => {
   const t = document.createElement('div');
@@ -22,7 +23,7 @@ async function boot() {
   state.canBook = !!canBook;
   who.textContent = session.user.email;
   logoutBtn.hidden = false;
-  await Promise.all([loadStyles(), state.canBook ? loadBookings() : null]);
+  await Promise.all([loadStyles(), loadPhotos(), state.canBook ? loadBookings() : null]);
   render();
 }
 logoutBtn.addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
@@ -65,6 +66,11 @@ async function loadBookings() {
   state.bookings = data || [];
 }
 
+async function loadPhotos() {
+  try { state.photos = await sitePhotos(sb, CONFIG); }
+  catch (e) { console.error(e); toast('Could not load website photos.'); }
+}
+
 /* ---------- render ---------- */
 function render() {
   const newCount = state.bookings.filter((b) => b.status === 'new').length;
@@ -74,10 +80,40 @@ function render() {
     <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b>${l}</div>`).join('')}</div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="styles" aria-selected="${state.tab === 'styles'}">Styles</button>
+      <button class="tab" role="tab" data-tab="photos" aria-selected="${state.tab === 'photos'}">Website photos</button>
       ${state.canBook ? `<button class="tab" role="tab" data-tab="bookings" aria-selected="${state.tab === 'bookings'}">Bookings${newCount ? `<span class="badge">${newCount}</span>` : ''}</button>` : ''}
     </div>
     <div id="tabbody"></div></div>`;
-  if (state.tab === 'styles') renderStyles(); else renderBookings();
+  if (state.tab === 'styles') renderStyles(); else if (state.tab === 'photos') renderPhotos(); else renderBookings();
+}
+
+function renderPhotos() {
+  document.getElementById('tabbody').innerHTML = `<div class="panel"><h2>Website photos</h2>
+    <p class="muted">Choose the picture for each place on your website. A place with no picture here shows one of your style photos, or the NJ design.</p>
+    ${SPOTS.map(([key, label, hint]) => `<div class="row">
+      ${state.photos[key] ? `<img src="${esc(state.photos[key])}" alt="">` : '<div class="nophoto">None</div>'}
+      <div><h3>${esc(label)}</h3><p class="muted">${esc(hint)}</p>
+        <div class="acts"><label class="btn small">${state.photos[key] ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" data-spot="${key}" hidden></label>
+          ${state.photos[key] ? `<button class="btn small ghost" data-act="spot-remove" data-id="${key}">Remove</button>` : ''}</div></div></div>`).join('')}</div>`;
+}
+
+async function saveSpot(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const label = input.parentElement;
+  label.firstChild.textContent = 'Uploading…';
+  input.disabled = true;
+  try {
+    const blob = await resize(file);
+    const { error } = await sb.storage.from(CONFIG.BUCKET).upload(spotPath(input.dataset.spot), blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '60' });
+    if (error) throw error;
+    toast('Photo is on your website');
+  } catch (e) {
+    console.error(e);
+    toast('Could not upload. Check your connection and try again.');
+  }
+  await loadPhotos();
+  if (state.tab === 'photos') renderPhotos();
 }
 
 function renderStyles() {
@@ -232,6 +268,12 @@ app.addEventListener('click', async (e) => {
   if (!el || el.tagName === 'SELECT') return;
   const act = el.dataset.act, id = el.dataset.id;
   const s = state.styles.find((x) => x.id === id);
+  if (act === 'spot-remove') {
+    if (!confirm('Remove this picture from the website?')) return;
+    const { error } = await sb.storage.from(CONFIG.BUCKET).remove([spotPath(id)]);
+    if (error) return toast('Could not remove. Try again.');
+    await loadPhotos(); toast('Photo removed'); return renderPhotos();
+  }
   if (act === 'bfilter') { state.filter = el.dataset.v; return renderBookings(); }
   if (act === 'cancel') { state.editing = null; return renderStyles(); }
   if (act === 'edit') { state.editing = id; renderStyles(); return window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -250,6 +292,8 @@ app.addEventListener('click', async (e) => {
   }
 });
 app.addEventListener('change', async (e) => {
+  const spot = e.target.closest('input[data-spot]');
+  if (spot) return saveSpot(spot);
   const sel = e.target.closest('select[data-act="status"]');
   if (!sel) return;
   const { error } = await sb.from('booking_requests').update({ status: sel.value }).eq('id', sel.dataset.id);
