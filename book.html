@@ -58,8 +58,12 @@
           <small>Optional. This helps us plan your sewing time.</small>
         </div>
         <div class="field">
-          <label for="notes">Details</label>
-          <textarea id="notes" name="notes" maxlength="800" placeholder="Colours, fabric, a style you saw, anything we should know"></textarea>
+          <label for="notes">Description</label>
+          <textarea id="notes" name="notes" maxlength="800" placeholder="Describe what you want: colours, fabric, design, anything we should know"></textarea>
+        </div>
+        <div class="field">
+          <label class="drop" for="photos"><span>Add pictures of what you want</span><small>Up to 3 photos. Optional.</small><input id="photos" name="photos" type="file" accept="image/*" multiple></label>
+          <div class="previews" id="previews"></div>
         </div>
         <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <label class="check"><input type="checkbox" id="consent" required><span>I agree that No Jamus Collection may call or message me about this booking.</span></label>

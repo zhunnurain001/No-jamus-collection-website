@@ -4,7 +4,7 @@ import { SPOTS, spotPath, sitePhotos } from './spots.js';
 const app = document.getElementById('app');
 const who = document.getElementById('who');
 const logoutBtn = document.getElementById('logout');
-const state = { tab: 'styles', styles: [], bookings: [], filter: 'new', canBook: false, editing: null, files: [], photos: {} };
+const state = { tab: 'styles', styles: [], bookings: [], filter: 'new', canBook: false, editing: null, files: [], photos: {}, bookingPics: {} };
 
 const toast = (msg) => {
   const t = document.createElement('div');
@@ -64,6 +64,11 @@ async function loadBookings() {
   const { data, error } = await sb.from('booking_requests').select('*').order('created_at', { ascending: false }).limit(300);
   if (error) { console.error(error); toast('Could not load bookings.'); return; }
   state.bookings = data || [];
+  const paths = state.bookings.flatMap((b) => b.images || []);
+  if (paths.length) {
+    const { data: links } = await sb.storage.from('nojamus-requests').createSignedUrls(paths, 3600);
+    state.bookingPics = Object.fromEntries((links || []).map((l) => [l.path, l.signedUrl]));
+  }
 }
 
 async function loadPhotos() {
@@ -180,6 +185,7 @@ const bookingCard = (b) => {
   return `<article class="bk ${b.status === 'new' ? 'new' : ''}"><h3>${esc(b.full_name)}</h3>
     <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${b.notes ? `<p>${esc(b.notes)}</p>` : ''}
+    <div class="thumbs">${(b.images || []).map((p) => state.bookingPics[p] ? `<a href="${esc(state.bookingPics[p])}" target="_blank" rel="noopener"><img src="${esc(state.bookingPics[p])}" alt="Customer's picture"></a>` : '').join('')}</div>
     <div class="acts"><a class="btn small" href="${esc(tel)}">Call ${esc(b.phone)}</a>
       ${wa ? `<a class="btn small ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
       <select aria-label="Status for ${esc(b.full_name)}" data-act="status" data-id="${esc(b.id)}" style="width:auto">

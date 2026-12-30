@@ -1,5 +1,5 @@
 // Customer account: register with name + phone, order, track, and download measurements.
-import { chrome, fetchStyles, esc, fmtDate, CONFIG } from './site.js';
+import { chrome, fetchStyles, esc, fmtDate, waLink, compress, CONFIG } from './site.js';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
 
 chrome('account');
@@ -10,9 +10,12 @@ const app = document.getElementById('app');
 const norm = (p) => String(p || '').replace(/\D/g, '').replace(/^234/, '0');
 let data = { account: null };
 let styles = [];
-const unlocked = () => { try { return sessionStorage.getItem('nj-open') === data.account?.phone_norm; } catch { return false; } };
-let openNow = false;
-const unlock = () => { openNow = true; try { sessionStorage.setItem('nj-open', data.account.phone_norm); } catch { /* private mode */ } };
+// The number opened in this browser tab. Closing the tab locks the account again.
+let openPhone = '';
+try { openPhone = sessionStorage.getItem('nj-open') || ''; } catch { /* private mode */ }
+const setOpen = (p) => { openPhone = p; try { if (p) sessionStorage.setItem('nj-open', p); else sessionStorage.removeItem('nj-open'); } catch { /* private mode */ } };
+let devices = []; // accounts saved on this phone: name, last 4 digits, status
+let watcher = 0;
 
 const STATUS = { pending: 'Waiting for reply', accepted: 'Accepted', rejected: 'Not accepted', cancelled: 'Cancelled', confirmed: 'Confirmed', fabric_awaiting: 'Waiting for fabric', in_progress: 'Being sewn', ready_for_fitting: 'Ready for fitting', fitting_completed: 'Fitting done', alteration_required: 'Being adjusted', ready_for_collection: 'Ready for collection', delivered: 'Delivered' };
 
@@ -24,9 +27,14 @@ const friendly = (e) => {
 };
 
 async function load() {
+  data = { account: null }; devices = [];
   const { data: { session } } = await db.auth.getSession();
-  if (!session) { data = { account: null }; return; }
-  const r = await db.rpc('portal_data');
+  if (!session) return;
+  const d = await db.rpc('portal_devices');
+  if (d.error) throw d.error;
+  devices = d.data || [];
+  if (!openPhone) return;
+  const r = await db.rpc('portal_data', { p_phone: openPhone });
   if (r.error) throw r.error;
   data = r.data;
 }
@@ -43,54 +51,90 @@ function onSubmit(id, fn) {
   });
 }
 
-function showRegister() {
+const PILL = { approved: 'Ready', pending: 'Waiting for approval', rejected: 'Not approved' };
+const initials = (n) => String(n).trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+function showRegister(phone = '', why = '') {
+  clearInterval(watcher);
   app.innerHTML = `<ul class="perks"><li><b>Order</b>Send your style</li><li><b>Track</b>See your delivery date</li><li><b>Measure</b>Keep your sizes</li></ul>
     <form class="form" id="reg" novalidate>
-    <h2>Create your account</h2>
+    <h2>${why ? 'Ask for access' : 'Create or open your account'}</h2>
+    <p class="muted">${why || 'New here, or using a new phone? Fill this in. We confirm it is you before your measurements show.'}</p>
     <div class="field"><label for="name">Your full name</label><input id="name" name="name" autocomplete="name" maxlength="80" required></div>
-    <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="0801 234 5678" required></div>
+    <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="0801 234 5678" value="${esc(phone)}" required></div>
     <label class="check"><input type="checkbox" name="consent"><span>I agree that No Jamus Collection may keep my details and contact me.</span></label>
     <p class="err" role="alert" hidden></p>
-    <div><button class="btn" type="submit">Create account</button></div></form>`;
+    <div><button class="btn" type="submit">Continue</button></div>
+    ${devices.length ? '<p><button type="button" class="link-btn" id="back">Back to saved accounts</button></p>' : ''}</form>`;
+  if (devices.length) document.getElementById('back').onclick = showProfiles;
   onSubmit('reg', async (f) => {
-    const name = f.elements.name.value.trim(), phone = f.elements.phone.value.trim();
+    const name = f.elements.name.value.trim(), num = f.elements.phone.value.trim();
     if (name.length < 2) throw new Error('Enter your name.');
-    if (norm(phone).length < 10) throw new Error('Enter your full phone number.');
+    if (norm(num).length < 10) throw new Error('Enter your full phone number.');
     if (!f.elements.consent.checked) throw new Error('Tick the box to continue.');
     const { data: { session } } = await db.auth.getSession();
     if (!session) { const s = await db.auth.signInAnonymously(); if (s.error) throw s.error; }
-    const r = await db.rpc('portal_register', { p_name: name, p_phone: phone });
+    const r = await db.rpc('portal_register', { p_name: name, p_phone: num });
     if (r.error) throw r.error;
-    await load(); unlock(); render();
+    setOpen(norm(num)); tab = 'orders';
+    await start();
   });
 }
 
-function showPhoneGate() {
-  app.innerHTML = `<form class="form" id="gate" novalidate>
-    <h2>Open my account</h2>
-    <div class="field"><label for="phone">Your phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required></div>
-    <p class="err" role="alert" hidden></p>
-    <div><button class="btn" type="submit">Open</button></div>
-    <p><a href="#" id="other">Register a different number</a></p></form>`;
+function showProfiles() {
+  clearInterval(watcher);
+  app.innerHTML = `<div class="chooser"><h2>Welcome back</h2><p class="muted">Tap your name, then enter your phone number.</p>
+    <ul class="profiles">${devices.map((d, i) => `<li><button type="button" class="profile" data-i="${i}" aria-expanded="false">
+      <span class="mono" aria-hidden="true">${esc(initials(d.full_name))}</span>
+      <span class="who-text"><b>${esc(d.full_name)}</b><small>Number ending ${esc(d.last4)}</small></span>
+      <span class="pill ${esc(d.status)}">${PILL[d.status] || ''}</span></button></li>`).join('')}</ul>
+    <form class="form box" id="gate" novalidate hidden>
+      <div class="field"><label for="phone">Phone number for <span id="gate-name"></span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required></div>
+      <p class="err" role="alert" hidden></p>
+      <div><button class="btn" type="submit">Open my account</button></div></form>
+    <p><button type="button" class="link-btn" id="another">Use another number</button></p></div>`;
+  const form = document.getElementById('gate');
+  let picked = null;
+  app.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => {
+    picked = devices[Number(b.dataset.i)];
+    app.querySelectorAll('[data-i]').forEach((x) => x.setAttribute('aria-expanded', String(x === b)));
+    b.parentElement.append(form);
+    form.hidden = false; form.querySelector('.err').hidden = true;
+    form.querySelector('[type=submit]').disabled = false;
+    document.getElementById('gate-name').textContent = picked.full_name;
+    form.elements.phone.value = ''; form.elements.phone.focus();
+  }; });
+  document.getElementById('another').onclick = () => showRegister();
   onSubmit('gate', async (f) => {
-    if (norm(f.elements.phone.value) !== data.account.phone_norm) throw new Error('This number is not registered on this phone.');
-    await load(); unlock(); render();
+    const num = norm(f.elements.phone.value);
+    if (!num.endsWith(picked.last4) || num.length < 10) throw new Error('That is not the number for this account.');
+    const r = await db.rpc('portal_data', { p_phone: num });
+    if (r.error) throw r.error;
+    if (!r.data.account) throw new Error('That is not the number for this account.');
+    setOpen(num); tab = 'orders';
+    await start();
   });
-  document.getElementById('other').onclick = (e) => {
-    e.preventDefault();
-    if (confirm('Registering a different number replaces the account on this phone and needs a new approval. Continue?')) showRegister();
-  };
 }
 
-async function compress(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('That photo cannot be read. Use a JPG or PNG.')); i.src = url; });
-    const k = Math.min(1, 1400 / Math.max(img.width, img.height));
-    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.8));
-  } finally { URL.revokeObjectURL(url); }
+// While approval is pending, check quietly and open up as soon as the owner approves.
+function watchApproval() {
+  clearInterval(watcher);
+  if (data.account?.status !== 'pending') return;
+  watcher = setInterval(async () => {
+    if (document.hidden || !openPhone) return;
+    const r = await db.rpc('portal_data', { p_phone: openPhone }).catch(() => null);
+    if (r?.data?.account && r.data.account.status !== 'pending') start();
+  }, 20000);
+}
+
+function accessCard(a) {
+  const wa = waLink(`Hello No Jamus Collection, I am ${a.full_name} (${a.phone}). Please approve this phone for my account. My code is ${a.code}.`);
+  return `<div class="access"><h3>One last step: we confirm it is you</h3>
+    <p>This protects your measurements. Send us your code and we will approve this phone.</p>
+    <p class="code" aria-label="Your code">${esc(a.code)}</p>
+    <ol class="track"><li class="done">Request sent</li><li>We confirm</li><li>Account open</li></ol>
+    ${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Send code on WhatsApp</a>` : ''}
+    <p class="muted">This page opens up by itself after approval. You can already send an order.</p></div>`;
 }
 
 function downloadMeasurements(m) {
@@ -118,7 +162,7 @@ const STEP_OF = { pending: 0, confirmed: 0, fabric_awaiting: 0, in_progress: 1, 
 
 function dashboard() {
   const a = data.account;
-  const notice = a.status === 'pending' ? '<div class="note"><b>Waiting for approval.</b> We will call or message you to confirm it is you. You can already send an order.</div>'
+  const notice = a.status === 'pending' ? accessCard(a)
     : a.status === 'rejected' ? '<div class="note"><b>Account not approved.</b> Please call or message us.</div>' : '';
   const requests = (data.requests || []).filter((r) => r.status !== 'accepted').map((r) => `<article class="box">
     <div class="box-head"><h3>${esc(r.style_title)}</h3><span class="tag ${esc(r.status)}">${esc(STATUS[r.status] || r.status)}</span></div>
@@ -156,7 +200,7 @@ function dashboard() {
   };
   app.innerHTML = `<div class="portal">
     <div class="member"><span class="house">No Jamus Collection</span><div><h2>${esc(a.full_name)}</h2><p>${esc(a.phone)}</p></div></div>
-    <p class="tools"><button type="button" class="link-btn" id="refresh">Refresh</button><button type="button" class="link-btn" id="close">Lock account</button></p>
+    <p class="tools"><button type="button" class="link-btn" id="refresh">Refresh</button><button type="button" class="link-btn" id="close">Lock or switch account</button></p>
     ${notice}
     <div class="tabs">${[['orders', 'My orders'], ['new', 'New order'], ['meas', 'Measurements']].map(([k, l]) => `<button type="button" data-tab="${k}">${l}</button>`).join('')}</div>
     ${Object.entries(panes).map(([k, h]) => `<div data-pane="${k}">${h}</div>`).join('')}</div>`;
@@ -170,7 +214,8 @@ function dashboard() {
   show(tab);
 
   document.getElementById('refresh').onclick = start;
-  document.getElementById('close').onclick = () => { openNow = false; try { sessionStorage.removeItem('nj-open'); } catch { /* ignore */ } showPhoneGate(); };
+  document.getElementById('close').onclick = () => { setOpen(''); data = { account: null }; showProfiles(); };
+  watchApproval();
   app.querySelectorAll('[data-dl]').forEach((b) => { b.onclick = () => downloadMeasurements(data.measurements[Number(b.dataset.dl)]); });
   app.querySelectorAll('[data-cancel]').forEach((b) => { b.onclick = async () => {
     if (!confirm('Cancel this request?')) return;
@@ -200,7 +245,7 @@ function dashboard() {
     const r = await db.rpc('portal_order', {
       p_style_id: style ? style.id : null, p_style_title: title, p_details: f.elements.details.value,
       p_color: f.elements.color.value, p_quantity: Number(f.elements.qty.value) || 1,
-      p_needed_by: f.elements.by.value || null, p_images: paths,
+      p_needed_by: f.elements.by.value || null, p_images: paths, p_phone: a.phone_norm,
     });
     if (r.error) throw r.error;
     tab = 'orders';
@@ -210,9 +255,9 @@ function dashboard() {
 }
 
 function render() {
-  if (!data.account) return showRegister();
-  if (!openNow && !unlocked()) return showPhoneGate();
-  dashboard();
+  if (data.account) return dashboard();
+  if (devices.length) return showProfiles();
+  return showRegister();
 }
 
 async function start() {

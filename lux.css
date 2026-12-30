@@ -284,3 +284,24 @@ textarea{min-height:7rem;resize:vertical}
 .brand em{font-style:normal}
 .brand .logo{width:48px;height:48px;object-fit:contain;flex:0 0 auto}
 .site-foot .brand .logo{width:72px;height:72px}
+
+/* Saved accounts and new-device approval */
+.chooser{max-width:34rem;margin:0 auto}
+.profiles{list-style:none;padding:0;margin:1.5rem 0 1rem;display:grid;gap:.75rem}
+.profile{width:100%;display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;text-align:left;background:var(--white);border:1px solid var(--line);padding:1rem;cursor:pointer;font-family:var(--sans);color:var(--black)}
+.profile[aria-expanded="true"]{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.profile .mono{grid-row:span 2;width:3.25rem;height:3.25rem;border-radius:50%;display:grid;place-items:center;background:var(--black);color:var(--gold);border:1px solid var(--gold);font:600 1.15rem var(--serif)}
+.profile .who-text{min-width:0}
+.profile b{display:block;font:600 1.35rem var(--serif);overflow-wrap:anywhere}
+.profile small{color:var(--muted)}
+.pill{grid-column:2;justify-self:start;font-size:.75rem;border:1px solid var(--gold);padding:.1rem .6rem;border-radius:2rem}
+.pill.rejected{border-color:var(--bad);color:var(--bad)}
+.profiles .form{margin:.5rem 0 0}
+.access{background:var(--black);color:var(--ivory);border:1px solid var(--gold);padding:1.5rem;margin-bottom:1.25rem;text-align:center}
+.access h3{font-size:1.6rem}
+.access .muted{color:#b9b2a5;margin:1rem 0 0;font-size:.9rem}
+.access .code{font:600 3rem var(--serif);letter-spacing:.3em;padding-left:.3em;color:var(--gold);margin:1rem 0;border-block:1px solid rgba(198,161,91,.35)}
+.access .track{grid-template-columns:repeat(3,1fr);margin:0 0 1.25rem;color:#b9b2a5}
+.access .track li.done{color:var(--ivory)}
+.access .track li::before{background:var(--black)}
+.access .track li.done::before{background:var(--gold)}
