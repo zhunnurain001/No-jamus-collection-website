@@ -202,3 +202,6 @@ input:not([type=checkbox]),select,textarea{border-radius:1px}
 .nophoto{width:4.5rem;height:5.5rem;display:grid;place-items:center;background:var(--line);color:var(--muted);font-size:.8rem}
 .row img{display:block}
 label.btn{cursor:pointer}
+
+.admin-wrap>*{min-width:0}
+@media(max-width:63.99rem){.admin-wrap>.tabs{flex-wrap:wrap}.admin-wrap>.tabs .tab{flex:1 1 30%;white-space:nowrap;padding:.5rem}}

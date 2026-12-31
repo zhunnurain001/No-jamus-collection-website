@@ -1,5 +1,6 @@
 import { sb, CONFIG, CATEGORIES, esc, imgUrl, fmtDate, waLink } from './site.js';
 import { SPOTS, spotPath, sitePhotos } from './spots.js';
+import { loadApplications, newApplications, renderPosts, renderPopup, renderApplications, renderTeam } from './admin-extra.js';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -21,9 +22,10 @@ async function boot() {
   if (!ok) return renderDenied(session.user.email);
   const { data: canBook } = await sb.rpc('has_perm', { perm: 'manage_appointments' });
   state.canBook = !!canBook;
+  state.isOwner = !!(await sb.rpc('is_owner')).data;
   who.textContent = session.user.email;
   logoutBtn.hidden = false;
-  await Promise.all([loadStyles(), loadPhotos(), state.canBook ? loadBookings() : null]);
+  await Promise.all([loadStyles(), loadPhotos(), state.canBook ? loadBookings() : null, state.canBook ? loadApplications() : null]);
   render();
 }
 logoutBtn.addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
@@ -86,10 +88,21 @@ function render() {
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="styles" aria-selected="${state.tab === 'styles'}">Styles</button>
       <button class="tab" role="tab" data-tab="photos" aria-selected="${state.tab === 'photos'}">Website photos</button>
+      <button class="tab" role="tab" data-tab="posts" aria-selected="${state.tab === 'posts'}">What’s new</button>
+      <button class="tab" role="tab" data-tab="popup" aria-selected="${state.tab === 'popup'}">Pop-up</button>
+      ${state.isOwner ? `<button class="tab" role="tab" data-tab="team" aria-selected="${state.tab === 'team'}">Staff</button>` : ''}
+      ${state.canBook ? `<button class="tab" role="tab" data-tab="apps" aria-selected="${state.tab === 'apps'}">Applications${newApplications() ? `<span class="badge">${newApplications()}</span>` : ''}</button>` : ''}
       ${state.canBook ? `<button class="tab" role="tab" data-tab="bookings" aria-selected="${state.tab === 'bookings'}">Bookings${newCount ? `<span class="badge">${newCount}</span>` : ''}</button>` : ''}
     </div>
     <div id="tabbody"></div></div>`;
-  if (state.tab === 'styles') renderStyles(); else if (state.tab === 'photos') renderPhotos(); else renderBookings();
+  const body = document.getElementById('tabbody');
+  if (state.tab === 'styles') renderStyles();
+  else if (state.tab === 'photos') renderPhotos();
+  else if (state.tab === 'posts') renderPosts(body, toast);
+  else if (state.tab === 'popup') renderPopup(body, toast);
+  else if (state.tab === 'team') renderTeam(body, toast);
+  else if (state.tab === 'apps') renderApplications(body, toast, waLinkTo, render, state.isOwner);
+  else renderBookings();
 }
 
 function renderPhotos() {

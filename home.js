@@ -1,8 +1,16 @@
 import { chrome, fetchStyles, imgUrl, esc, reveal, sb, CONFIG } from './site.js';
 import { sitePhotos } from './spots.js';
 import { serviceCards, fillSlots } from './services.js';
+import { fetchPosts, postCard } from './posts.js';
 
 chrome('home');
+
+fetchPosts(3).then((posts) => {
+  const box = document.getElementById('latest');
+  if (!box || !posts.length) return;
+  document.getElementById('latest-posts').innerHTML = posts.map(postCard).join('');
+  box.hidden = false;
+}).catch((e) => console.error(e));
 
 const img = (p, alt, extra = 'loading="lazy"') => `<img src="${esc(imgUrl(p))}" alt="${esc(alt)}" decoding="async" ${extra}>`;
 

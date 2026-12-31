@@ -51,7 +51,7 @@ export const styleCard = (s) => `
 export function chrome(active) {
   const links = [
     ['home', 'index.html', 'Home'], ['about', 'about.html', 'About Us'], ['services', 'services.html', 'Our Services'],
-    ['gallery', 'gallery.html', 'Gallery'], ['book', 'book.html', 'Book a Sewing'], ['contact', 'contact.html', 'Contact'],
+    ['gallery', 'gallery.html', 'Gallery'], ['news', 'news.html', "What's New"], ['apply', 'apply.html', 'Training'], ['team', 'team.html', 'Our Team'], ['book', 'book.html', 'Book a Sewing'], ['contact', 'contact.html', 'Contact'],
     ['account', 'account.html', 'Customer Account'],
   ];
   const link = ([k, href, label]) => `<a href="${href}" ${k === active ? 'aria-current="page"' : ''} class="${k === 'book' ? 'btn small' : ''}">${label}</a>`;
@@ -75,7 +75,7 @@ export function chrome(active) {
     foot.innerHTML = `
       <div class="wrap foot-grid">
         <div><p class="brand"><img class="logo" src="logo.png" alt="" width="48" height="48"><em>No Jamus<span>COLLECTION</span></em></p><p class="foot-tag">${esc(CONFIG.TAGLINE)}</p></div>
-        <div><h3>Explore</h3>${list([['about.html', 'About Us'], ['gallery.html', 'Gallery'], ['book.html', 'Book a Sewing'], ['account.html', 'Customer Account'], ['contact.html', 'Contact']])}</div>
+        <div><h3>Explore</h3>${list([['about.html', 'About Us'], ['gallery.html', 'Gallery'], ['news.html', "What's New"], ['apply.html', 'Learn Tailoring'], ['team.html', 'Our Team'], ['book.html', 'Book a Sewing'], ['account.html', 'Customer Account'], ['contact.html', 'Contact']])}</div>
         <div><h3>Services</h3>${list([['services.html#bridal', 'Bridal wear'], ['services.html#beadwork', 'Bead and stone work'], ['services.html#northern', 'Northern wear'], ['services.html#adire', 'Adire fashion'], ['services.html', 'All services']])}</div>
         <div><h3>Contact</h3><ul><li>${esc(CONFIG.ADDRESS)}</li>${phone}<li><a data-wa href="#">Message us on WhatsApp</a></li></ul></div>
       </div>
@@ -83,6 +83,7 @@ export function chrome(active) {
   }
   contactLinks();
   motion();
+  popups();
 }
 
 // Slide-in menu for phones and tablets.
@@ -149,4 +150,32 @@ export async function compress(file) {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.8));
   } finally { URL.revokeObjectURL(url); }
+}
+
+// Pop-up announcements set by the owner. Each visitor sees one once; it closes by itself when it ends.
+function popups() {
+  let box = null, shownId = '';
+  const seen = (id) => { try { return localStorage.getItem('nj-popup') === id; } catch { return false; } };
+  const remember = (id) => { try { localStorage.setItem('nj-popup', id); } catch { /* private mode */ } };
+  const check = async () => {
+    if (document.hidden) return;
+    const { data, error } = await sb.from('announcements').select('id,title,message,image_path,expires_at').order('created_at', { ascending: false }).limit(10);
+    if (error) return;
+    const live = (data || []).filter((a) => !a.expires_at || new Date(a.expires_at) > new Date(Date.now() - 60000));
+    if (box && !live.some((a) => a.id === shownId)) box.close();
+    const a = live[0];
+    if (!a || box || seen(a.id) || document.querySelector('dialog[open]') || document.body.classList.contains('menu-open')) return;
+    shownId = a.id;
+    box = document.createElement('dialog');
+    box.className = 'popup';
+    box.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>
+      ${a.image_path ? `<img src="${esc(`${CONFIG.SUPABASE_URL}/storage/v1/object/public/nojamus-posts/${a.image_path}`)}" alt="">` : ''}
+      <div><h2>${esc(a.title)}</h2>${a.message ? `<p>${esc(a.message)}</p>` : ''}<button type="button" class="btn">Close</button></div>`;
+    box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('button')) box.close(); });
+    box.addEventListener('close', () => { remember(shownId); box.remove(); box = null; });
+    document.body.appendChild(box);
+    box.showModal();
+  };
+  setTimeout(check, 1200);
+  setInterval(check, 30000);
 }

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What's new | No Jamus Collection</title>
+<meta name="description" content="New styles and sewing videos from No Jamus Collection.">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="lux.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <section class="page-head">
+    <div class="wrap"><h1>What’s new</h1><p>Fresh from our sewing room.</p></div>
+  </section>
+  <section class="sec"><div class="wrap">
+    <div class="chips-row" id="kind" role="group" aria-label="Show">
+      <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">Everything</button>
+      <button type="button" class="chip-btn" data-kind="photo" aria-pressed="false">Photos</button>
+      <button type="button" class="chip-btn" data-kind="video" aria-pressed="false">Videos</button></div>
+    <div class="posts" id="posts" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div></div>
+  </div></section>
+</main>
+<footer id="site-footer"></footer>
+<script type="module" src="news.js"></script>
+</body>
+</html>

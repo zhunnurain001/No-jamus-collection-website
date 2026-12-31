@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tailoring training | No Jamus Collection</title>
+<meta name="description" content="Apply to learn tailoring at No Jamus Collection in Minna.">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="lux.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <section class="page-head">
+    <div class="wrap"><h1>Learn tailoring</h1><p>Apply to train with us. Fill the form here, or print it and bring it in.</p></div>
+  </section>
+  <section class="sec"><div class="wrap cols"><div>
+    <form class="form" id="apply" novalidate>
+      <h2 class="step">Your details</h2>
+      <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" type="text" autocomplete="name" maxlength="80" required></div>
+      <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="0801 234 5678" required></div>
+      <div class="field"><label for="address">Home address</label><input id="address" name="address" type="text" autocomplete="street-address" maxlength="200" required></div>
+      <div class="field"><label for="age">Age</label><input id="age" name="age" type="number" inputmode="numeric" min="10" max="80" required></div>
+      <div class="field"><label for="gender">Gender</label><select id="gender" name="gender"><option value="">Choose</option><option>Female</option><option>Male</option></select></div>
+      <div class="field"><label for="education">Highest education</label><select id="education" name="education"><option value="">Choose</option><option>Primary school</option><option>Secondary school</option><option>Polytechnic or university</option><option>Islamic school</option><option>Other</option></select></div>
+      <div class="field"><label for="experience">Sewing experience</label><select id="experience" name="experience"><option value="">Choose</option><option>None, I am a beginner</option><option>I can sew a little</option><option>I have sewn before and want to improve</option></select></div>
+      <div class="field"><label for="start_when">When can you start?</label><input id="start_when" name="start_when" type="text" maxlength="60" placeholder="For example, next month"></div>
+      <div class="field"><label for="reason">Why do you want to learn tailoring?</label><textarea id="reason" name="reason" maxlength="600"></textarea></div>
+      <div class="field"><label for="emergency_name">Emergency contact name</label><input id="emergency_name" name="emergency_name" type="text" maxlength="80"></div>
+      <div class="field"><label for="emergency_phone">Emergency contact phone</label><input id="emergency_phone" name="emergency_phone" type="tel" maxlength="20"></div>
+      <div id="guardian" class="guardian" hidden><p>You are under 18, so we need a parent or guardian.</p><div class="field"><label for="guardian_name">Parent or guardian name</label><input id="guardian_name" name="guardian_name" type="text" maxlength="80"></div><div class="field"><label for="guardian_phone">Parent or guardian phone</label><input id="guardian_phone" name="guardian_phone" type="tel" maxlength="20"></div></div>
+      <h2 class="step">Training duration and fee</h2>
+      <fieldset class="plans"><legend class="sr">Choose how long you want to train</legend></fieldset>
+      <h2 class="step">Rules and regulations of the shop</h2>
+      <ol class="rules" id="rules"></ol>
+      <label class="check"><input type="checkbox" name="agree"><span id="pledge"></span></label>
+      <h2 class="step">Signature</h2>
+      <div class="field"><label id="sig-l">Your signature</label><canvas id="sig" class="sigpad" width="600" height="180" role="img" aria-labelledby="sig-l"></canvas><div class="sig-row"><small>Sign inside the box with your finger.</small><button type="button" class="link" data-clear="sig">Clear</button></div></div>
+      <div id="gsig-wrap" hidden><div class="field"><label id="gsig-l">Parent or guardian signature</label><canvas id="gsig" class="sigpad" width="600" height="180" role="img" aria-labelledby="gsig-l"></canvas><div class="sig-row"><small>Sign inside the box with your finger.</small><button type="button" class="link" data-clear="gsig">Clear</button></div></div></div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="check"><input type="checkbox" name="consent"><span>I agree that No Jamus Collection may keep these details and contact me about training.</span></label>
+      <p class="err" role="alert" hidden></p>
+      <div><button class="btn" type="submit">Send application</button></div>
+    </form>
+    <div class="ok-panel" id="done" hidden>
+      <h2>Application sent</h2>
+      <p>Thank you, <span id="d-name"></span>. We will contact you about the training.</p>
+      <div class="stack"><button type="button" class="btn" id="mine">Download my filled form</button>
+        <a class="btn ghost" id="d-wa" href="#" target="_blank" rel="noopener" hidden>Message us on WhatsApp</a></div>
+    </div>
+  </div>
+  <aside class="aside"><h2>Prefer paper?</h2><p>Download the form, print it, fill it by hand and bring it to us in Minna.</p><p><button type="button" class="btn ghost" id="blank">Download blank form</button></p></aside></div></section>
+</main>
+<footer id="site-footer"></footer>
+<script type="module" src="apply.js"></script>
+</body>
+</html>
