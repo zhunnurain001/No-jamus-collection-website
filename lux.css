@@ -354,3 +354,18 @@ dialog.popup .x{position:absolute;top:.5rem;right:.5rem;width:2.75rem;height:2.7
 .sigpad{width:100%;height:auto;aspect-ratio:10/3;background:#fff;border:1px dashed var(--gold-ink);touch-action:none;cursor:crosshair}
 .sig-row{display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .sig-row button{background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;color:inherit;padding:.5rem}
+
+.narrow{max-width:44rem}
+.price-list{list-style:none;padding:0;margin:1.5rem 0 0}
+.price-list li{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;padding:.9rem 0;border-bottom:1px solid var(--gold)}
+.price-list b{font:600 1.3rem 'Cormorant Garamond',serif;display:block}
+.price-list small{color:var(--muted)}
+.price-list span{white-space:nowrap;font-weight:500}
+.map iframe{width:100%;aspect-ratio:4/3;border:1px solid var(--gold)}
+.hours{white-space:pre-line}
+.quotes{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))}
+.quotes>.empty{grid-column:1/-1}
+.quote{margin:0;padding:1.5rem;background:#fff;border-top:3px solid var(--gold);display:grid;gap:.75rem;align-content:start}
+.quote blockquote{margin:0;font:500 1.25rem/1.4 'Cormorant Garamond',serif;overflow-wrap:anywhere}
+.quote figcaption{color:var(--muted);font-size:.9rem}
+.stars{color:#9a7428;letter-spacing:.1em}

@@ -9,8 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://epdfpnaunysxpcdhvnft.supabase.co" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm">
+<link rel="modulepreload" href="site.js">
+<link rel="modulepreload" href="config.js">
 <link rel="stylesheet" href="lux.css">
 </head>
 <body>
@@ -20,6 +25,7 @@
     <div class="wrap"><h1>Our services</h1><p>Choose what you need. We will take it from there.</p><div class="tape" aria-hidden="true"></div></div>
   </section>
   <section class="sec beige"><div class="wrap"><div class="services" id="services"></div></div></section>
+  <section class="sec" id="prices" hidden><div class="wrap narrow"><h2>Price guide</h2><p>Starting prices. The final price depends on your style and fabric.</p><ul class="price-list" id="price-list"></ul></div></section>
   <section class="sec dark closing">
     <span class="ring a" aria-hidden="true"></span><span class="ring b" aria-hidden="true"></span>
     <div class="wrap">
@@ -31,5 +37,6 @@
 </main>
 <footer id="site-footer"></footer>
 <script type="module" src="pages.js"></script>
+<script type="module" src="extra.js"></script>
 </body>
 </html>

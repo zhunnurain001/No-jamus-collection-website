@@ -9,8 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://epdfpnaunysxpcdhvnft.supabase.co" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm">
+<link rel="modulepreload" href="site.js">
+<link rel="modulepreload" href="config.js">
 <link rel="stylesheet" href="lux.css">
 </head>
 <body>
@@ -26,6 +31,7 @@
       <div class="aside"><h3>Studio</h3><ul><li>Minna, Niger State, Nigeria</li><li><a data-tel href="#">0706 584 4626</a></li><li><a href="book.html">Book a sewing</a></li><li><a href="account.html">Customer account</a></li></ul></div>
     </div>
   </section>
+  <section class="sec beige" id="visit" hidden><div class="wrap cols"><div id="visit-map" class="map"></div><div class="aside"><h2>Visit us</h2><div id="visit-text"></div></div></div></section>
   <section class="sec dark closing">
     <span class="ring a" aria-hidden="true"></span><span class="ring b" aria-hidden="true"></span>
     <div class="wrap">
@@ -37,5 +43,6 @@
 </main>
 <footer id="site-footer"></footer>
 <script type="module" src="pages.js"></script>
+<script type="module" src="extra.js"></script>
 </body>
 </html>

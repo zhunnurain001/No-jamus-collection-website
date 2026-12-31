@@ -1,5 +1,6 @@
 import { sb, CONFIG, CATEGORIES, esc, imgUrl, fmtDate, waLink } from './site.js';
 import { SPOTS, spotPath, sitePhotos } from './spots.js';
+import { shrinkAll } from './shrink.js';
 import { loadApplications, newApplications, renderPosts, renderPopup, renderApplications, renderTeam } from './admin-extra.js';
 
 const app = document.getElementById('app');
@@ -108,11 +109,24 @@ function render() {
 function renderPhotos() {
   document.getElementById('tabbody').innerHTML = `<div class="panel"><h2>Website photos</h2>
     <p class="muted">Choose the picture for each place on your website. A place with no picture here shows one of your style photos, or the NJ design.</p>
+    <p class="muted">Make your website faster: this makes photos already uploaded lighter and keeps a copy of each original. Keep this page open until it finishes.</p>
+    <p><button class="btn small" type="button" id="shrink">Make old photos lighter</button> <span class="muted" id="shrink-note" role="status">${esc(state.shrinkNote || '')}</span></p>
     ${SPOTS.map(([key, label, hint]) => `<div class="row">
       ${state.photos[key] ? `<img src="${esc(state.photos[key])}" alt="">` : '<div class="nophoto">None</div>'}
       <div><h3>${esc(label)}</h3><p class="muted">${esc(hint)}</p>
         <div class="acts"><label class="btn small">${state.photos[key] ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" data-spot="${key}" hidden></label>
           ${state.photos[key] ? `<button class="btn small ghost" data-act="spot-remove" data-id="${key}">Remove</button>` : ''}</div></div></div>`).join('')}</div>`;
+  document.getElementById('shrink').addEventListener('click', shrinkOld);
+}
+
+async function shrinkOld(e) {
+  e.target.disabled = true;
+  const note = (t) => { state.shrinkNote = t; const el = document.getElementById('shrink-note'); if (el) el.textContent = t; };
+  const paths = [...new Set([...Object.keys(state.photos).map(spotPath), ...state.styles.flatMap((s) => s.images || [])])];
+  const out = await shrinkAll(paths, resize, (i, n) => note(`Working on photo ${i} of ${n}…`));
+  await loadPhotos();
+  note(out.text);
+  if (state.tab === 'photos') renderPhotos();
 }
 
 async function saveSpot(input) {
@@ -212,7 +226,7 @@ function waLinkTo(phone, text) {
 }
 
 /* ---------- actions ---------- */
-async function resize(file, max = 1600) {
+async function resize(file, max = 1280) {
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch {
@@ -222,7 +236,7 @@ async function resize(file, max = 1600) {
   const c = document.createElement('canvas');
   c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not process photo'))), 'image/jpeg', 0.85));
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not process photo'))), 'image/jpeg', 0.78));
 }
 
 async function saveStyle(ev) {

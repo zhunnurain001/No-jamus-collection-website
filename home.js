@@ -21,14 +21,20 @@ function slideshow(list, chosen) {
   // A chosen top picture replaces the slideshow of style photos.
   const urls = chosen ? [chosen] : picks.map((s) => imgUrl(s.images[0]));
   if (!urls.length) return;
-  box.innerHTML = urls.map((u, i) => `<img src="${esc(u)}" alt="" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high" class="on"'}>`).join('');
+  box.innerHTML = urls.map((u, i) => `<img ${i ? `data-src="${esc(u)}"` : `src="${esc(u)}" fetchpriority="high" class="on"`} alt="" decoding="async">`).join('');
   if (urls.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let at = 0;
+  const load = (n) => { const el = box.children[n]; if (el.dataset.src) { el.src = el.dataset.src; delete el.dataset.src; } };
+  setTimeout(() => load(1), 3000);
   setInterval(() => {
     if (document.hidden) return;
+    const next = (at + 1) % urls.length;
+    load(next);
+    if (!box.children[next].complete) return; // wait for a slow connection
     box.children[at].classList.remove('on');
-    at = (at + 1) % urls.length;
+    at = next;
     box.children[at].classList.add('on');
+    load((at + 1) % urls.length);
   }, 6000);
 }
 

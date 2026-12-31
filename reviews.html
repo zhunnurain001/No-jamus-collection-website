@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reviews | No Jamus Collection</title>
+<meta name="description" content="What customers say about No Jamus Collection, Minna.">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://epdfpnaunysxpcdhvnft.supabase.co" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm">
+<link rel="modulepreload" href="site.js">
+<link rel="modulepreload" href="config.js">
+<link rel="stylesheet" href="lux.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <section class="page-head">
+    <div class="wrap"><h1>Customer reviews</h1><p>Tell us how we did.</p><div class="tape" aria-hidden="true"></div></div>
+  </section>
+  <section class="sec"><div class="wrap"><div class="quotes" id="reviews" aria-live="polite"><p class="empty">Loading…</p></div></div></section>
+  <section class="sec beige"><div class="wrap narrow"><h2>Leave a review</h2>
+    <form class="form" id="review" novalidate>
+      <div class="field"><label for="who">Your name</label><input id="who" name="who" type="text" maxlength="60" autocomplete="name"></div>
+      <div class="field"><label for="rating">Your stars</label><select id="rating" name="rating"><option value="">Choose</option><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Good</option><option value="3">★★★ Fair</option><option value="2">★★ Poor</option><option value="1">★ Very poor</option></select></div>
+      <div class="field"><label for="comment">Your experience</label><textarea id="comment" name="comment" maxlength="400"></textarea></div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="err" role="alert" hidden></p>
+      <div><button class="btn" type="submit">Send review</button></div>
+    </form>
+    <div class="ok-panel" id="review-done" hidden><h2>Thank you</h2><p>Your review will show here after we approve it.</p></div>
+  </div></section>
+</main>
+<footer id="site-footer"></footer>
+<script type="module" src="reviews.js"></script>
+<script type="module" src="extra.js"></script>
+</body>
+</html>

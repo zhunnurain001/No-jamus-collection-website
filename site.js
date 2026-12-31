@@ -75,7 +75,7 @@ export function chrome(active) {
     foot.innerHTML = `
       <div class="wrap foot-grid">
         <div><p class="brand"><img class="logo" src="logo.png" alt="" width="48" height="48"><em>No Jamus<span>COLLECTION</span></em></p><p class="foot-tag">${esc(CONFIG.TAGLINE)}</p></div>
-        <div><h3>Explore</h3>${list([['about.html', 'About Us'], ['gallery.html', 'Gallery'], ['news.html', "What's New"], ['apply.html', 'Learn Tailoring'], ['team.html', 'Our Team'], ['book.html', 'Book a Sewing'], ['account.html', 'Customer Account'], ['contact.html', 'Contact']])}</div>
+        <div><h3>Explore</h3>${list([['about.html', 'About Us'], ['gallery.html', 'Gallery'], ['news.html', "What's New"], ['apply.html', 'Learn Tailoring'], ['team.html', 'Our Team'], ['reviews.html', 'Reviews'], ['book.html', 'Book a Sewing'], ['account.html', 'Customer Account'], ['contact.html', 'Contact']])}</div>
         <div><h3>Services</h3>${list([['services.html#bridal', 'Bridal wear'], ['services.html#beadwork', 'Bead and stone work'], ['services.html#northern', 'Northern wear'], ['services.html#adire', 'Adire fashion'], ['services.html', 'All services']])}</div>
         <div><h3>Contact</h3><ul><li>${esc(CONFIG.ADDRESS)}</li>${phone}<li><a data-wa href="#">Message us on WhatsApp</a></li></ul></div>
       </div>
@@ -145,10 +145,10 @@ export async function compress(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('That photo cannot be read. Use a JPG or PNG.')); i.src = url; });
-    const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height));
     const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.8));
+    return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.76));
   } finally { URL.revokeObjectURL(url); }
 }
 
