@@ -53,7 +53,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 export function chrome(active) {
   const links = [
     ['home', 'index.html', 'Home'], ['about', 'about.html', 'About Us'], ['services', 'services.html', 'Our Services'],
-    ['gallery', 'gallery.html', 'Gallery'], ['news', 'news.html', "What's New"], ['apply', 'apply.html', 'Training'], ['team', 'team.html', 'Our Team'], ['book', 'book.html', 'Book a Sewing'], ['contact', 'contact.html', 'Contact'],
+    ['gallery', 'gallery.html', 'Gallery'], ['news', 'news.html', "What's New"], ['apply', 'apply.html', 'Training'], ['learn', 'learn.html', 'Learn Online'], ['team', 'team.html', 'Our Team'], ['book', 'book.html', 'Book a Sewing'], ['contact', 'contact.html', 'Contact'],
     ['account', 'account.html', 'Customer Account'],
   ];
   const link = ([k, href, label]) => `<a href="${href}" ${k === active ? 'aria-current="page"' : ''} class="${k === 'book' ? 'btn small' : ''}">${label}</a>`;
@@ -77,7 +77,7 @@ export function chrome(active) {
     foot.innerHTML = `
       <div class="wrap foot-grid">
         <div><p class="brand"><img class="logo" src="logo.png" alt="" width="48" height="48"><em>No Jamus<span>COLLECTION</span></em></p><p class="foot-tag">${esc(CONFIG.TAGLINE)}</p></div>
-        <div><h3>Explore</h3>${list([['about.html', 'About Us'], ['gallery.html', 'Gallery'], ['news.html', "What's New"], ['apply.html', 'Learn Tailoring'], ['team.html', 'Our Team'], ['reviews.html', 'Reviews'], ['book.html', 'Book a Sewing'], ['account.html', 'Customer Account'], ['contact.html', 'Contact']])}</div>
+        <div><h3>Explore</h3>${list([['about.html', 'About Us'], ['gallery.html', 'Gallery'], ['news.html', "What's New"], ['apply.html', 'Learn Tailoring'], ['learn.html', 'Learn Online'], ['team.html', 'Our Team'], ['reviews.html', 'Reviews'], ['book.html', 'Book a Sewing'], ['account.html', 'Customer Account'], ['contact.html', 'Contact']])}</div>
         <div><h3>Services</h3>${list([['services.html#bridal', 'Bridal wear'], ['services.html#beadwork', 'Bead and stone work'], ['services.html#northern', 'Northern wear'], ['services.html#adire', 'Adire fashion'], ['services.html', 'All services']])}</div>
         <div><h3>Contact</h3><ul><li>${esc(CONFIG.ADDRESS)}</li>${phone}<li><a data-wa href="#">Message us on WhatsApp</a></li></ul></div>
       </div>
