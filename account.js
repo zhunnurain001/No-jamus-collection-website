@@ -1,6 +1,6 @@
 // Customer account: register with name + phone, order, track, and download measurements.
 import { chrome, fetchStyles, esc, fmtDate, waLink, compress, CONFIG } from './site.js';
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+import { createClient } from './vendor/supabase-2.120.1.js';
 
 chrome('account');
 

@@ -1,5 +1,5 @@
 import { CONFIG } from './config.js';
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+import { createClient } from './vendor/supabase-2.120.1.js';
 
 export { CONFIG };
 export const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
@@ -47,6 +47,8 @@ export const styleCard = (s) => `
     <h3>${esc(s.title)}</h3>
     <p>${esc(s.category)}</p>
   </a>`;
+
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 export function chrome(active) {
   const links = [

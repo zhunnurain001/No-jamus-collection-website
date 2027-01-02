@@ -137,7 +137,7 @@ async function saveSpot(input) {
   input.disabled = true;
   try {
     const blob = await resize(file);
-    const { error } = await sb.storage.from(CONFIG.BUCKET).upload(spotPath(input.dataset.spot), blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '60' });
+    const { error } = await sb.storage.from(CONFIG.BUCKET).upload(spotPath(input.dataset.spot), blob, { contentType: blob.type, upsert: true, cacheControl: '60' });
     if (error) throw error;
     toast('Photo is on your website');
   } catch (e) {
@@ -236,7 +236,9 @@ async function resize(file, max = 1280) {
   const c = document.createElement('canvas');
   c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not process photo'))), 'image/jpeg', 0.78));
+  const make = (type, q) => new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not process photo'))), type, q));
+  const webp = await make('image/webp', 0.76);
+  return webp.type === 'image/webp' ? webp : make('image/jpeg', 0.78);
 }
 
 async function saveStyle(ev) {
@@ -270,7 +272,7 @@ async function saveStyle(ev) {
           btn.textContent = `Uploading photo ${i + 1} of ${state.files.length}…`;
           const blob = await resize(state.files[i]);
           const path = `styles/${id}/${i + 1}.jpg`;
-          const { error } = await sb.storage.from(CONFIG.BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+          const { error } = await sb.storage.from(CONFIG.BUCKET).upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: '31536000' });
           if (error) throw error;
           paths.push(path);
         }
